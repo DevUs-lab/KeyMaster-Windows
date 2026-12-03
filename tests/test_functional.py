@@ -153,6 +153,43 @@ def main() -> int:
     window.training.abort_training()
     app.processEvents()
 
+    print("Full line with an uncorrected error")
+    window._start_training(course, first)
+    app.processEvents()
+    reference = first.lines[0]
+    wrong = "q" if reference[0] != "q" else "z"
+    send_char(window.training, wrong)
+    type_line(window.training, reference[1:])
+    check(
+        len(window.training.actual_lines[0]) == len(reference),
+        "line can be typed to the end while containing a mistake",
+    )
+    check(window.training.hint_chip.isVisible(), "Backspace hint is shown at the end of a wrong line")
+    check(
+        "Backspace" in window.training.hint_chip.text(),
+        "hint explains how to recover from the mistake",
+    )
+    send_key(window.training, Qt.Key.Key_Return)
+    check(window.training.line_index == 0, "Return is refused while the line contains a mistake")
+    check(window.training.hint_chip.isVisible(), "hint remains visible after Return is refused")
+    send_char(window.training, "f")
+    check(
+        len(window.training.actual_lines[0]) == len(reference),
+        "extra keys on a full wrong line do not corrupt the text",
+    )
+    check(window.training.hint_chip.isVisible(), "hint remains visible when extra keys are ignored")
+    send_key(window.training, Qt.Key.Key_Backspace)
+    check(window.training.hint_chip.isVisible(), "hint stays until the whole mistake is erased")
+    for _ in range(len(reference) - 1):
+        send_key(window.training, Qt.Key.Key_Backspace)
+    check(window.training.actual_lines[0] == "", "Backspace clears the wrong line")
+    check(not window.training.hint_chip.isVisible(), "hint disappears once the line is correct")
+    type_line(window.training, reference)
+    send_key(window.training, Qt.Key.Key_Return)
+    check(window.training.line_index == 1, "corrected line advances normally")
+    window.training.abort_training()
+    app.processEvents()
+
     print("Space as the line-advance key")
     settings.set("next_line_with_return", False)
     settings.set("next_line_with_space", True)

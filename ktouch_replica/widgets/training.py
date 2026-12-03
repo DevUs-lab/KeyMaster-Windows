@@ -810,12 +810,17 @@ class TrainingPage(QWidget):
     def _update_hint(self) -> None:
         reference = self._reference_line()
         actual = self.actual_lines[self.line_index] if self.line_index < len(self.actual_lines) else ""
-        complete = len(actual) == len(reference) and reference.startswith(actual)
-        if complete:
+        enforce = bool(self.settings.get("enforce_correction", True)) if self.settings else True
+        correct = reference.startswith(actual) or not enforce
+        complete = len(actual) == len(reference)
+        if complete and correct:
             key_name = "Enter" if self._advance_key() == "return" else "Space"
             self.hint_chip.setText(f"Press {key_name} to continue")
             self.hint_chip.show()
-        elif self.hint_backspace_streak >= 3:
+        elif enforce and not correct and (complete or self.hint_backspace_streak >= 3):
+            # A full line with a mistake used to be a silent dead end: Enter
+            # was refused and all further typing was discarded. Always show
+            # the way out once the line cannot accept more characters.
             self.hint_chip.setText("Press Backspace to correct your mistake")
             self.hint_chip.show()
         else:
@@ -919,10 +924,14 @@ class TrainingPage(QWidget):
                     cut = trimmed.rfind(" ") + 1
                     if cut <= 0:
                         cut = 0
-                    self.actual_lines[self.line_index] = actual[:cut]
+                    updated = actual[:cut]
                 else:
-                    self.actual_lines[self.line_index] = actual[:-1]
-                self.hint_backspace_streak = 0
+                    updated = actual[:-1]
+                self.actual_lines[self.line_index] = updated
+                # Keep the correction hint until the line is a correct prefix
+                # again, matching KTouch's TrainingLineCore behaviour.
+                if reference.startswith(updated):
+                    self.hint_backspace_streak = 0
             event.accept()
             self._after_key()
             return
@@ -939,6 +948,10 @@ class TrainingPage(QWidget):
         actual = self.actual_lines[self.line_index]
         remaining = len(reference) - len(actual)
         if remaining <= 0:
+            # The line is full. If it still contains an error, make the
+            # required correction visible instead of silently eating keys.
+            if enforce and not reference.startswith(actual):
+                self.hint_backspace_streak += 1
             return
         fragment = text[:remaining]
         any_error = False
@@ -948,12 +961,14 @@ class TrainingPage(QWidget):
             self.stats.log(expected, correct)
             if not correct:
                 any_error = True
-        self.actual_lines[self.line_index] = actual + fragment
-        if any_error:
-            self.hint_backspace_streak += 1
+        updated = actual + fragment
+        self.actual_lines[self.line_index] = updated
+        if enforce and not reference.startswith(updated):
+            # Every keystroke typed while the line is incorrect keeps the
+            # Backspace hint alive, even if the new characters themselves
+            # happen to match the lesson text.
+            self.hint_backspace_streak += len(fragment)
         else:
-            self.hint_backspace_streak = 0
-        if not enforce:
             self.hint_backspace_streak = 0
         self.key_typed.emit(any_error)
 
