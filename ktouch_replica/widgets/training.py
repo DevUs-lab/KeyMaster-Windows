@@ -130,7 +130,7 @@ class TypingArea(QWidget):
         self._line_heights: list[float] = []
         self._title_height = 0.0
         self._content_height = 0.0
-        self._layout_signature: tuple[int, str, int] | None = None
+        self._layout_signature: tuple[int, str, int, int] | None = None
         self._scroll = 0.0
         self._caret_visible = True
         self._caret_timer = QTimer(self)
@@ -236,10 +236,33 @@ class TypingArea(QWidget):
     def _available_width(self) -> float:
         return max(240.0, self.width() - 96.0)
 
-    def _theme_key(self) -> tuple[int, str, int]:
-        return (id(self.lesson), self.lesson.text if self.lesson else "", self.width())
+    def _screen_width(self) -> int:
+        screen = self.screen()
+        if screen is not None:
+            return screen.availableGeometry().width()
+        return max(1, self.width())
+
+    def _update_font_sizes(self) -> None:
+        # Scale the practice text with the monitor width: comfortable on a
+        # 1366 px display, noticeably larger on 1920 px and wider screens.
+        width = self._screen_width()
+        body_pt = max(15, min(34, int(round(width * 0.018))))
+        title_pt = max(body_pt + 2, min(40, int(round(body_pt * 1.2))))
+        if self._body_font.pointSize() != body_pt or self._title_font.pointSize() != title_pt:
+            self._body_font.setPointSize(body_pt)
+            self._title_font.setPointSize(title_pt)
+            self._layout_signature = None
+
+    def _theme_key(self) -> tuple[int, str, int, int]:
+        return (
+            id(self.lesson),
+            self.lesson.text if self.lesson else "",
+            self.width(),
+            self._body_font.pointSize(),
+        )
 
     def _rebuild_layouts(self) -> None:
+        self._update_font_sizes()
         if self._layout_signature == self._theme_key():
             return
         self._layout_signature = self._theme_key()
@@ -318,8 +341,9 @@ class TypingArea(QWidget):
                 break
         x = fm.horizontalAdvance(reference[row_start:position])
         caret_height = max(18.0, fm.height() * 0.9)
+        caret_width = max(2.2, fm.height() * 0.06)
         top = self._line_tops[self.current_index] + row_top + (line_height - caret_height) / 2
-        return QRectF(48.0 + x, top, 2.2, caret_height)
+        return QRectF(48.0 + x, top, caret_width, caret_height)
 
     def _ensure_cursor_visible(self, *, animated: bool) -> None:
         self._rebuild_layouts()
@@ -377,8 +401,9 @@ class TypingArea(QWidget):
         muted = QColor(PALETTE.muted)
         completed = QColor(PALETTE.text_soft)
         typed_correct = QColor(PALETTE.text)
-        error_color = QColor(PALETTE.red)
-        error_bg = QColor(PALETTE.red_soft)
+        error_color = QColor(PALETTE.error_fg)
+        error_bg = QColor(PALETTE.error_bg)
+        error_line = QColor(PALETTE.error_line)
         baseline_offset = (line_height - body_fm.height()) / 2 + body_fm.ascent()
 
         for index, rows in enumerate(self._rows):
@@ -419,12 +444,33 @@ class TypingArea(QWidget):
                         continue
                     error_x = 48.0 + body_fm.horizontalAdvance(reference[start:position])
                     char_width = body_fm.horizontalAdvance(reference[position])
-                    painter.fillRect(
-                        QRectF(error_x - 1.0, line_top + row_top + 1.0, char_width + 2.0, line_height - 2.0),
-                        error_bg,
+                    pad_x = max(3.0, body_fm.height() * 0.10)
+                    pad_y = max(1.5, body_fm.height() * 0.045)
+                    border_w = max(1.2, body_fm.height() * 0.035)
+                    radius = max(3.0, body_fm.height() * 0.10)
+                    cell = QRectF(
+                        error_x - pad_x,
+                        line_top + row_top + pad_y,
+                        char_width + pad_x * 2.0,
+                        line_height - pad_y * 2.0,
                     )
+                    painter.setPen(QPen(error_line, border_w))
+                    painter.setBrush(error_bg)
+                    painter.drawRoundedRect(cell, radius, radius)
                     painter.setPen(error_color)
                     painter.drawText(QPointF(error_x, baseline), reference[position])
+                    underline = QPen(error_line, max(1.6, body_fm.height() * 0.05))
+                    underline.setCapStyle(Qt.PenCapStyle.RoundCap)
+                    painter.setPen(underline)
+                    underline_y = min(
+                        baseline + body_fm.descent() + max(1.0, body_fm.height() * 0.04),
+                        cell.bottom() - max(1.0, body_fm.height() * 0.04),
+                    )
+                    painter.drawLine(
+                        QPointF(error_x, underline_y),
+                        QPointF(error_x + char_width, underline_y),
+                    )
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.setPen(typed_color)
 
         # caret
@@ -588,11 +634,14 @@ class TrainingPage(QWidget):
         self.hint_chip.setObjectName("HintChip")
         self.hint_chip.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.hint_chip.hide()
-        hint_row = QHBoxLayout()
+        self.hint_row_widget = QWidget()
+        self.hint_row_widget.setFixedHeight(30)
+        hint_row = QHBoxLayout(self.hint_row_widget)
+        hint_row.setContentsMargins(0, 0, 0, 0)
         hint_row.addStretch(1)
         hint_row.addWidget(self.hint_chip)
         hint_row.addStretch(1)
-        body_layout.addLayout(hint_row)
+        body_layout.addWidget(self.hint_row_widget)
 
         self.keyboard = KeyboardWidget()
         self.keyboard.setMinimumHeight(150)
@@ -769,7 +818,7 @@ class TrainingPage(QWidget):
         if not self.keyboard.isVisible() or self.layout is None:
             return
         aspect = self.layout.width / max(1.0, self.layout.height)
-        available = max(150, int(self.body_widget.height() * 0.56))
+        available = max(150, int(self.body_widget.height() * 0.42))
         height = min(available, int(self.width() / max(1.0, aspect)), 360)
         height = max(150, height)
         if abs(self.keyboard.height() - height) > 2:

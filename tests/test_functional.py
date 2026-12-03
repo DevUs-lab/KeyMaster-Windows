@@ -229,6 +229,21 @@ def main() -> int:
     app.processEvents()
     settings.set("pause_after_seconds", 5)
 
+    print("Responsive practice text")
+    area = window.training.typing_area
+    original_screen_width = type(area)._screen_width
+    try:
+        type(area)._screen_width = lambda self: 1366
+        area._update_font_sizes()
+        check(area._body_font.pointSize() == 25, "practice text scales for a 1366 px screen")
+        check(area._title_font.pointSize() == 30, "lesson title scales with the practice text")
+        type(area)._screen_width = lambda self: 1920
+        area._update_font_sizes()
+        check(area._body_font.pointSize() == 34, "practice text grows for a 1920 px screen")
+    finally:
+        type(area)._screen_width = original_screen_width
+        area._update_font_sizes()
+
     print("Custom lessons")
     custom = Lesson(
         id=new_id(),
