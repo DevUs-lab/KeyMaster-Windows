@@ -1,0 +1,28 @@
+KeyMaster - Touch Typing Tutor
+===============================
+
+Thank you for installing KeyMaster.
+
+KeyMaster is a free, open-source touch-typing tutor for Windows 10 and 11.
+It installs for the current Windows account only and does not require
+administrator rights.
+
+Install location (default):
+  %LOCALAPPDATA%\Programs\KeyMaster
+
+Your profiles and custom lessons are stored separately in:
+  %APPDATA%\KeyMaster
+
+The installer includes the complete corresponding source code for this
+version in the "source" folder. The same source is available at:
+  https://github.com/DevUs-lab/KeyMaster-Windows
+
+Licence: GNU General Public License, version 2 or later (GPL-2.0-or-later).
+KeyMaster is based on the KTouch learning experience and bundled KTouch data.
+KTouch was originally developed by Sebastian Gottfried and KDE contributors.
+KeyMaster is an independent project and is not affiliated with or endorsed by
+KDE.
+
+Developer: Umair Saeed
+Publisher: DevUsPK
+Support:   umairdevus@gmail.com

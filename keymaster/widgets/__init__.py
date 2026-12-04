@@ -1,4 +1,4 @@
-"""Reusable widgets for the KTouch replica user interface."""
+"""Reusable widgets for the KeyMaster user interface."""
 
 from .common import (
     Badge,

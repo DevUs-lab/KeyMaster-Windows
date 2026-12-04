@@ -1,0 +1,30 @@
+Qt / PySide6 licence notice
+===========================
+
+KeyMaster is built with PySide6 6.12.0, which provides Python bindings for
+Qt 6.12.0. Qt, PySide6 and Shiboken6 are available under the terms of the
+GNU Lesser General Public License version 3 (LGPL-3.0-only), the GNU General
+Public License version 2 (GPL-2.0-only), or the GNU General Public License
+version 3 (GPL-3.0-only), at your option.
+
+The Windows build contains unmodified shared libraries from these projects.
+They are loaded at runtime from the application's `_internal` folder. You may
+replace them with interface-compatible builds of your own.
+
+KeyMaster as a whole is distributed under GPL-2.0-or-later. The complete
+corresponding source for KeyMaster is included in the installer's `source`
+folder and at:
+
+    https://github.com/DevUs-lab/KeyMaster-Windows
+
+Qt source code and licensing information:
+
+    https://code.qt.io/
+    https://www.qt.io/licensing/open-source-lgpl-obligations
+
+PySide6 source code:
+
+    https://code.qt.io/cgit/pyside/pyside-setup.git/
+
+The full LGPL-3.0 text is in LGPL-3.0.txt and the GPL-3.0 text is in
+GPL-3.0.txt in this folder. The GPL-2.0 text is in GPL-2.0-or-later.txt.

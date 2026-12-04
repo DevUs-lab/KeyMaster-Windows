@@ -35,7 +35,16 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import __version__
+from .. import (
+    APP_DEVELOPER,
+    APP_LICENSE,
+    APP_PLATFORM,
+    APP_PUBLISHER,
+    APP_REPOSITORY_URL,
+    APP_SUPPORT_EMAIL,
+    APP_TAGLINE,
+    __version__,
+)
 from ..library import ResourceLibrary
 from ..model import DEFAULT_FINGER_COLORS, FINGER_NAMES, KeyboardLayout, Lesson
 from ..paths import LOGO_FILE, user_data_dir
@@ -92,10 +101,11 @@ class InitialProfileDialog(QDialog):
             logo.setPixmap(QPixmap(str(LOGO_FILE)).scaled(72, 72, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         root.addWidget(logo)
-        title = Heading("Welcome to KTouch", level=1)
+        title = Heading("Welcome to KeyMaster", level=1)
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         root.addWidget(title)
         subtitle = MutedLabel(
+            f"{APP_TAGLINE}\n\n"
             "Learn touch typing with guided lessons and your own keyboard layout. "
             "Create a profile to keep track of your progress."
         )
@@ -588,7 +598,7 @@ class SettingsDialog(QDialog):
         root = QVBoxLayout(self)
         root.setContentsMargins(18, 16, 18, 14)
         root.setSpacing(10)
-        root.addLayout(_dialog_header("Configure KTouch", "Training, keyboard and colour preferences.", "settings"))
+        root.addLayout(_dialog_header("Configure KeyMaster", "Training, keyboard and colour preferences.", "settings"))
 
         self.tabs = QTabWidget()
         self.tabs.addTab(self._training_tab(), "Training")
@@ -825,44 +835,93 @@ class SettingsDialog(QDialog):
 class AboutDialog(QDialog):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
-        self.setWindowTitle("About")
-        self.setMinimumWidth(560)
+        self.setWindowTitle("About KeyMaster")
+        self.setMinimumWidth(640)
+        fit_window_to_screen(self, 720, 650)
         root = QVBoxLayout(self)
-        root.setContentsMargins(30, 26, 30, 22)
-        root.setSpacing(10)
+        root.setContentsMargins(30, 24, 30, 20)
+        root.setSpacing(8)
+
         logo = QLabel()
         if LOGO_FILE.exists():
-            logo.setPixmap(QPixmap(str(LOGO_FILE)).scaled(84, 84, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+            logo.setPixmap(
+                QPixmap(str(LOGO_FILE)).scaled(
+                    96,
+                    96,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+            )
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         root.addWidget(logo)
-        title = Heading("KTouch", level=1)
+
+        title = Heading("KeyMaster", level=1)
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         root.addWidget(title)
+
         version = MutedLabel(f"Touch Typing Tutor \u2014 version {__version__}")
         version.setAlignment(Qt.AlignmentFlag.AlignCenter)
         root.addWidget(version)
-        root.addSpacing(6)
+
+        tagline = QLabel(APP_TAGLINE)
+        tagline.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        tagline.setStyleSheet(
+            f"color: {PALETTE.accent_strong}; font-size: 13px; font-weight: 600;"
+        )
+        root.addWidget(tagline)
+        root.addSpacing(2)
+        root.addWidget(horizontal_rule())
+
         description = QLabel(
-            "A native Windows reimplementation of the KTouch touch-typing tutor, "
-            "with the original KTouch course and keyboard-layout formats and content."
+            "KeyMaster is an independent Windows touch-typing tutor with guided "
+            "lessons, custom courses, an adaptive on-screen keyboard and progress "
+            "tracking."
         )
         description.setWordWrap(True)
         description.setAlignment(Qt.AlignmentFlag.AlignCenter)
         root.addWidget(description)
+
+        details = QLabel(
+            f"<b>Developer:</b> {APP_DEVELOPER}<br>"
+            f"<b>Publisher:</b> {APP_PUBLISHER}<br>"
+            f"<b>Platform:</b> {APP_PLATFORM}"
+        )
+        details.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        details.setStyleSheet(f"color: {PALETTE.text_soft}; font-size: 12px;")
+        root.addWidget(details)
+
+        links = QLabel(
+            f'<a href="mailto:{APP_SUPPORT_EMAIL}" style="color: {PALETTE.accent};">'
+            f"{APP_SUPPORT_EMAIL}</a>"
+            " &nbsp;&nbsp;|&nbsp;&nbsp; "
+            f'<a href="{APP_REPOSITORY_URL}" style="color: {PALETTE.accent};">'
+            "Source code on GitHub</a>"
+        )
+        links.setTextFormat(Qt.TextFormat.RichText)
+        links.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextBrowserInteraction
+        )
+        links.setOpenExternalLinks(True)
+        links.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        links.setStyleSheet("font-size: 12px;")
+        root.addWidget(links)
         root.addSpacing(4)
+
         credits = QLabel(
-            "Based on KTouch by Sebastian Gottfried and contributors.<br>"
-            "Course and keyboard-layout data are distributed under the GNU General Public License, "
-            "version 2 or later.<br><br>"
-            "This program is free software: you can redistribute it and/or modify it under the terms of "
-            "the GNU General Public License as published by the Free Software Foundation, either version 2 "
-            "of the License, or (at your option) any later version."
+            "Based on KTouch, originally developed by Sebastian Gottfried and "
+            "KDE contributors. KeyMaster is an independent project and is not "
+            "affiliated with or endorsed by KDE.<br><br>"
+            f"Licensed under the GNU General Public License, version 2 or later "
+            f"({APP_LICENSE}). The complete source code for this version is included "
+            "with the installer and available at the repository link above. "
+            "KTouch copyright and license notices are preserved."
         )
         credits.setWordWrap(True)
         credits.setAlignment(Qt.AlignmentFlag.AlignCenter)
         credits.setStyleSheet(f"color: {PALETTE.text_soft}; font-size: 11px;")
         root.addWidget(credits)
         root.addStretch(1)
+
         close = Button("Close", role="primary")
         close.clicked.connect(self.accept)
         row = QHBoxLayout()

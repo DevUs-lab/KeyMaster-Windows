@@ -1,9 +1,9 @@
-"""End-to-end functional checks for KTouch Replica.
+"""End-to-end functional checks for KeyMaster.
 
 Run with:
     python tests/test_functional.py
 
-The test uses an isolated KTOUCH_REPLICA_HOME and the offscreen Qt platform,
+The test uses an isolated KEYMASTER_HOME and the offscreen Qt platform,
 so it does not touch the real user profile.
 """
 
@@ -17,28 +17,29 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-TEST_HOME = Path(tempfile.gettempdir()) / "ktouch-functional-test"
+TEST_HOME = Path(tempfile.gettempdir()) / "keymaster-functional-test"
 if TEST_HOME.exists():
     shutil.rmtree(TEST_HOME)
-os.environ["KTOUCH_REPLICA_HOME"] = str(TEST_HOME)
+os.environ["KEYMASTER_HOME"] = str(TEST_HOME)
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeyEvent
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLabel
 
-from ktouch_replica.app import create_application
-from ktouch_replica.library import ResourceLibrary
-from ktouch_replica.model import Course, KeyboardLayout, Lesson, new_id
-from ktouch_replica.storage import (
+from keymaster import APP_DISPLAY_NAME, APP_REPOSITORY_URL
+from keymaster.app import create_application
+from keymaster.library import ResourceLibrary
+from keymaster.model import Course, KeyboardLayout, Lesson, new_id
+from keymaster.storage import (
     ProfileStore,
     Settings,
     SessionResult,
     lesson_passed,
 )
-from ktouch_replica.widgets.dialogs import LessonEditorDialog, SettingsDialog
-from ktouch_replica.widgets.editor import ResourceEditorDialog
-from ktouch_replica.window import MainWindow
+from keymaster.widgets.dialogs import AboutDialog, LessonEditorDialog, SettingsDialog
+from keymaster.widgets.editor import ResourceEditorDialog
+from keymaster.window import MainWindow
 
 
 def send_char(page, char: str) -> None:
@@ -339,6 +340,25 @@ def main() -> int:
     library.delete_course(test_course)
     library.delete_layout(copy)
     check(not course_path.exists() and not path.exists(), "custom resources can be deleted")
+
+    print("Branding and About")
+    check(window.windowTitle() == APP_DISPLAY_NAME, "window title uses the KeyMaster name")
+    check(not window.windowIcon().isNull(), "window icon is loaded")
+    about = AboutDialog(window)
+    about.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
+    about.show()
+    app.processEvents()
+    labels = about.findChildren(QLabel)
+    text = "\n".join(label.text() for label in labels)
+    check(APP_REPOSITORY_URL in text, "About screen contains the GitHub source URL")
+    check("Source code on GitHub" in text, "About screen labels the source link")
+    link_labels = [label for label in labels if "<a " in label.text()]
+    check(
+        bool(link_labels) and all(label.openExternalLinks() for label in link_labels),
+        "About links open in the external browser",
+    )
+    about.close()
+    app.processEvents()
 
     print("Persistence")
     profiles.save()

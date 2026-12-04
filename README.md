@@ -1,131 +1,148 @@
-# KTouch Replica
+# KeyMaster – Touch Typing Tutor
 
-A native Windows touch-typing tutor that recreates the KTouch learning
-experience with Python and Qt (PySide6). It uses the original KTouch course
-and keyboard-layout formats, so the bundled courses, custom lessons and
-layouts remain compatible with KTouch.
+**Master Your Keyboard. One Key at a Time.**
 
-KTouch Replica is an independent reimplementation. It is not an official KDE
-application.
+KeyMaster is a free, open-source touch-typing tutor for Windows 10 and 11.
+It combines a calm practice sheet, an adaptive on-screen keyboard, structured
+lessons and detailed progress tracking in a native desktop application built
+with Python and PySide6 (Qt 6).
 
-## Features
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+[![Platform: Windows 10 / 11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4.svg)](#windows-installation)
+[![Built with PySide6](https://img.shields.io/badge/built%20with-PySide6%20%7C%20Qt%206-41CD52.svg)](https://pyside.org)
 
-- 46 bundled KTouch courses with 1,226 lessons, plus 48 keyboard layouts
-- Penmanship-style training sheet with a blinking caret, wrapped and
-  automatically scrolling lesson text, and live elapsed-time / CPM / accuracy
-  statistics
-- Error correction with Backspace. After repeated mistakes, a hint reminds you
-  to correct the line before continuing
-- Adjustable line advance with Return or Space
-- Adaptive on-screen keyboard: finger colour zones, lesson-character dimming,
-  next-key highlighting, modifier highlighting, Backspace/Enter hints and
-  haptic home-key markers
-- Speed and accuracy requirements, pass/fail result screen, progress and error
-  charts, and automatic lesson unlocking in beginner profiles
-- Beginner and advanced profiles, multiple profiles per installation
-- Custom courses and keyboard layouts in KTouch XML format, with a built-in
-  course/layout editor and import/export
-- Custom lessons per profile and keyboard layout
-- Bundled typewriter, error, success and failure sounds
-- Pause menu, inactivity detection, full-screen mode, and remembered window
-  geometry
-- User data stored per Windows account
+## Overview
 
-## Requirements
+- **46 bundled courses** with more than 1,200 lessons, plus **48 keyboard
+  layouts** covering many languages and alternative layouts.
+- **Guided touch-typing practice** with a blinking caret, wrapped lesson text,
+  error correction and live speed/accuracy statistics.
+- **Adaptive keyboard display** with finger-colour zones, next-key highlighting,
+  modifier hints and home-key markers.
+- **Profiles and progress** for beginners and advanced learners, with lesson
+  unlocking, result history and charts.
+- **Custom content** through a built-in course and keyboard-layout editor.
+- **Per-user Windows installer** with no administrator prompt, plus complete
+  corresponding source code included with the installed application.
 
-- Windows 10 or 11
-- Python 3.10 or newer (Python 3.13 recommended)
-- PySide6 (Qt 6)
-- Pillow (used for the application logo/icon tooling)
+KeyMaster is an independent project. It is not affiliated with, sponsored by or
+endorsed by KDE.
 
-Install the runtime dependencies:
+## Screenshots
 
-```powershell
-python -m pip install -r requirements.txt
-```
+![KeyMaster home screen](docs/screenshots/01-home.png)
+
+![KeyMaster training screen](docs/screenshots/02-training.png)
+
+![KeyMaster training results](docs/screenshots/03-score.png)
+
+## Windows installation
+
+1. Open the [Releases](https://github.com/DevUs-lab/KeyMaster-Windows/releases)
+   page and download the latest `KeyMaster-<version>-Setup.exe`.
+2. Run the installer. It installs for the current Windows account only, under
+   `%LOCALAPPDATA%\Programs\KeyMaster`, and does not require administrator
+   rights.
+3. Launch **KeyMaster** from the Start Menu. A desktop shortcut is optional.
+4. To remove the application, use **Settings → Apps → Installed apps →
+   KeyMaster → Uninstall**, or the uninstaller in the installation folder.
+
+Windows SmartScreen may show an “Unknown publisher” warning because the
+installer is not code-signed. Choose **More info → Run anyway** only if you
+downloaded the file from the official Releases page above.
+
+Your profiles and custom lessons are stored in `%APPDATA%\KeyMaster`. Existing
+data from the earlier KTouch Replica name is copied automatically on first
+launch; the old folder is left untouched. Uninstalling the application does not
+delete your typing profiles.
+
+See [Windows installation](docs/windows-installation.md) for more detail.
+
+## Source code and licence
+
+The complete source code is at:
+
+**https://github.com/DevUs-lab/KeyMaster-Windows**
+
+KeyMaster is licensed under the **GNU General Public License, version 2 or
+later** (`GPL-2.0-or-later`). The installer includes a complete corresponding
+source archive in its `source` folder, and the repository contains the same
+source. You may study, modify and redistribute the program under the GPL.
+
+KeyMaster is based on the KTouch learning experience. KTouch was originally
+developed by Sebastian Gottfried and KDE contributors. KTouch course,
+keyboard-layout and sound data are distributed under the GPL; their original
+notices are preserved in the bundled XML files and in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). KTouch itself is available at
+<https://invent.kde.org/education/ktouch>.
+
+KeyMaster is **not** an official KDE application and does not claim KDE
+endorsement or affiliation.
 
 ## Run from source
 
+Requirements: Windows 10/11, Python 3.10 or newer (Python 3.13 recommended),
+and the packages in `requirements.txt`.
+
 ```powershell
+python -m pip install -r requirements.txt
 python main.py
 ```
 
-On Windows you can also double-click `KTouch.pyw` to start the application
-without a console window. Double-clicking Python files only works when Python
-file associations are installed; if nothing happens, use the batch launcher or
-`python main.py` from a terminal.
+On Windows, `KeyMaster.pyw` starts the application without a console window.
+A source checkout can also be started with `Launch KeyMaster.bat`, which
+prefers a packaged build when one exists and falls back to Python otherwise.
 
-## Quick start with the packaged app
-
-The standalone build is in `dist\KTouch`. Double-click `KTouch.exe` there, or
-double-click `Launch KTouch.bat` in the project folder. No Python installation
-is needed for the packaged app.
-
-`Launch KTouch.bat` prefers the packaged executable and falls back to the
-source checkout (`KTouch.pyw` / `main.py`) when the build is missing.
-
-## Build a standalone Windows application
+## Build and package
 
 ```powershell
-python -m pip install pyinstaller
+python -m pip install -r requirements.txt pyinstaller
 powershell -ExecutionPolicy Bypass -File build_windows.ps1
 ```
 
-The result is written to `dist\KTouch\KTouch.exe`. The folder is
-self-contained; copy the whole `dist\KTouch` directory to another computer to
-run the application there.
+This produces the standalone application in `dist\KeyMaster` and the complete
+source archive `dist\KeyMaster-<version>-source.zip`.
 
-To build without the script:
+To compile the per-user installer, install [Inno Setup 7](https://jrsoftware.org/isinfo.php)
+(or 6) and run:
 
 ```powershell
-python -m PyInstaller --clean --noconfirm KTouch.spec
+powershell -ExecutionPolicy Bypass -File build_installer.ps1
 ```
 
-## Where user data is stored
+The installer is written to `dist\installer\KeyMaster-<version>-Setup.exe`.
+See [Building KeyMaster](docs/building.md) for the full instructions, test
+commands and output layout.
 
-By default, KTouch Replica stores its data in:
+## Documentation
 
-```
-%APPDATA%\KTouchReplica
-```
+- [Windows installation](docs/windows-installation.md)
+- [Building and packaging](docs/building.md)
+- [Licensing and source-code compliance](docs/licensing-and-source.md)
+- [GitHub repository and release setup](docs/github-repository.md)
+- [Release notes for 1.0.0](docs/release-notes-1.0.0.md)
+- [Changelog](CHANGELOG.md)
+- [Third-party notices](THIRD-PARTY-NOTICES.md)
 
-This includes `settings.json`, profiles and progress in `profiles.json`,
-custom courses in `custom\courses`, custom layouts in
-`custom\keyboardlayouts`, and exported files in `exports`.
+## Support
 
-Set the `KTOUCH_REPLICA_HOME` environment variable to use another directory,
-for example for a portable installation or for testing.
+- Developer: **Umair Saeed**
+- Publisher: **DevUsPK**
+- Email: [umairdevus@gmail.com](mailto:umairdevus@gmail.com)
+- Issues: <https://github.com/DevUs-lab/KeyMaster-Windows/issues>
 
-## Course and layout compatibility
+Please include your Windows version, KeyMaster version and the steps needed to
+reproduce a problem. Crash details are written to
+`%APPDATA%\KeyMaster\keymaster-crash.log`.
 
-Built-in resources come from KTouch 25.12.0 and are loaded from
-`ktouch_replica\assets`. Custom KTouch XML courses (`.xml`) and keyboard
-layouts can be imported from the course editor or placed directly in the
-custom resource directories. Existing KTouch course files can also be loaded
-through the editor.
+## License
 
-## Keyboard shortcuts
+Copyright © 2026 Umair Saeed / DevUsPK.
 
-| Shortcut | Action |
-| --- | --- |
-| `Esc` | Open or close the training pause menu |
-| `Backspace` | Delete the last typed character (error correction) |
-| `Ctrl+Backspace` | Delete the last typed word |
-| `F11` | Toggle full screen |
-| `Return` / `Space` | Advance after a completed line (configurable) |
-
-## Licence and attribution
-
-KTouch Replica is free software, licensed under the GNU General Public License
-version 2 or, at your option, any later version (GPL-2.0-or-later). See
-`LICENSE` for the full licence text.
-
-The bundled courses, keyboard layouts and sounds originate from KTouch 25.12.0
-and are distributed under the same licence. KTouch is a KDE project:
-
-- KTouch: <https://kde.org/applications/education/org.kde.ktouch>
-- KTouch source code: <https://invent.kde.org/education/ktouch>
-- KDE: <https://kde.org>
-
-KTouch and KDE are trademarks of the KDE community. This project is not
-affiliated with or endorsed by KDE.
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 2 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but **without
+any warranty**, without even the implied warranty of merchantability or fitness
+for a particular purpose. See [COPYING](COPYING) and [LICENSE](LICENSE) for the
+full licence text.

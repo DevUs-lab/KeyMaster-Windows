@@ -10,7 +10,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from . import APP_DISPLAY_NAME, APP_NAME, __version__
+from . import APP_DISPLAY_NAME, APP_ID, APP_NAME, APP_PUBLISHER, __version__
 from .library import ResourceLibrary
 from .paths import ICON_FILE, user_data_dir
 from .storage import ProfileStore, Settings
@@ -23,16 +23,14 @@ def _set_windows_app_id() -> None:
     if sys.platform != "win32":
         return
     try:
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
-            "org.kde.ktouch.replica"
-        )
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
     except Exception:
         pass
 
 
 def _write_crash_log(message: str) -> Path | None:
     try:
-        log_path = user_data_dir() / "ktouch-crash.log"
+        log_path = user_data_dir() / "keymaster-crash.log"
         with log_path.open("a", encoding="utf-8") as handle:
             handle.write(f"\n===== {datetime.now().isoformat(timespec='seconds')} =====\n")
             handle.write(message)
@@ -53,7 +51,7 @@ def _install_exception_hook() -> None:
             detail = f"\n\nThe details were written to:\n{log_path}" if log_path else ""
             QMessageBox.critical(
                 None,
-                "KTouch - Unexpected Error",
+                f"{APP_NAME} - Unexpected Error",
                 "An unexpected error occurred.\n\n"
                 f"{exc_type.__name__}: {exc_value}{detail}",
             )
@@ -71,8 +69,7 @@ def create_application(argv: list[str] | None = None) -> QApplication:
     app.setApplicationName(APP_NAME)
     app.setApplicationDisplayName(APP_DISPLAY_NAME)
     app.setApplicationVersion(__version__)
-    app.setOrganizationName("KTouch Replica")
-    app.setOrganizationDomain("kde.org")
+    app.setOrganizationName(APP_PUBLISHER)
     app.setStyle("Fusion")
     app.setFont(QFont("Segoe UI", 10))
     app.setStyleSheet(application_stylesheet())
@@ -93,9 +90,9 @@ def main(argv: list[str] | None = None) -> int:
     if not library.courses or not library.layouts:
         QMessageBox.critical(
             None,
-            "KTouch - Missing Resources",
+            f"{APP_NAME} - Missing Resources",
             "No courses or keyboard layouts could be loaded.\n\n"
-            "Reinstall KTouch, or make sure the application's assets folder "
+            "Reinstall KeyMaster, or make sure the application's assets folder "
             "contains the bundled course and keyboard-layout files.",
         )
         return 1

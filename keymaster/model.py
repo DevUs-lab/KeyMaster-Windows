@@ -7,8 +7,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
 
-from . import APP_NAME
-
 FINGER_NAMES = (
     "Left little finger",
     "Left ring finger",

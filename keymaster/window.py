@@ -175,7 +175,7 @@ class MainWindow(QMainWindow):
         self.fullscreen_action.triggered.connect(self._toggle_fullscreen)
         self.menu.addAction(self.fullscreen_action)
 
-        about = QAction(make_icon("help", 17, PALETTE.text_soft), "About KTouch", self)
+        about = QAction(make_icon("help", 17, PALETTE.text_soft), "About KeyMaster", self)
         about.triggered.connect(self._show_about)
         self.menu.addAction(about)
 
@@ -348,7 +348,7 @@ class MainWindow(QMainWindow):
         ):
             answer = QMessageBox.question(
                 self,
-                "Quit KTouch",
+                "Quit KeyMaster",
                 "A training session is in progress. Quit anyway?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,

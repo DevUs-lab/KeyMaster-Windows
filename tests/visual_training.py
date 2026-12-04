@@ -10,10 +10,10 @@ from PySide6.QtCore import QEvent, QTimer, Qt
 from PySide6.QtGui import QFontDatabase, QKeyEvent
 from PySide6.QtWidgets import QApplication
 
-from ktouch_replica.app import create_application
-from ktouch_replica.library import ResourceLibrary
-from ktouch_replica.storage import ProfileStore, Settings
-from ktouch_replica.window import MainWindow
+from keymaster.app import create_application
+from keymaster.library import ResourceLibrary
+from keymaster.storage import ProfileStore, Settings
+from keymaster.window import MainWindow
 
 
 def send(page, char: str) -> None:
